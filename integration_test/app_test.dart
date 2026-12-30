@@ -37,6 +37,7 @@ void main() {
   Future<void> tap(WidgetTester t, String key, [int ms = 1200]) async {
     final f = find.byKey(Key(key));
     await t.ensureVisible(f);
+    await wait(t, 900); // let the scroll settle before tapping
     await t.tap(f);
     await wait(t, ms);
   }
