@@ -77,16 +77,16 @@ class MaskResult {
 Future<MaskResult> cleanMask(Uint8List png) => compute(_cleanMask, png);
 
 MaskResult _cleanMask(Uint8List png) {
-  final im = img.decodePng(png) ?? img.decodeImage(png);
-  if (im == null) throw const FormatException('Unexpected answer from the cutout service.');
+  final im0 = img.decodePng(png) ?? img.decodeImage(png);
+  if (im0 == null) throw const FormatException('Unexpected answer from the cutout service.');
+  final im = im0.numChannels == 4 && im0.bitsPerChannel == 8 ? im0 : im0.convert(numChannels: 4, format: img.Format.uint8);
   final w = im.width, h = im.height;
+  final src = im.getBytes(order: img.ChannelOrder.rgba);
   final out = Uint8List(w * h * 4);
   var x0 = w, y0 = h, x1 = -1, y1 = -1;
-  var i = 0;
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      final a0 = im.getPixel(x, y).a.toInt();
-      var a = ((a0 - 40) * 255 / 185).round();
+  for (var y = 0, i = 0; y < h; y++) {
+    for (var x = 0; x < w; x++, i += 4) {
+      var a = ((src[i + 3] - 40) * 255) ~/ 185;
       if (a < 0) a = 0;
       if (a > 255) a = 255;
       out[i] = 255;
@@ -99,7 +99,6 @@ MaskResult _cleanMask(Uint8List png) {
         if (y < y0) y0 = y;
         if (y > y1) y1 = y;
       }
-      i += 4;
     }
   }
   if (x1 < x0) return MaskResult(out, w, h, Rect.zero);

@@ -26,6 +26,14 @@ void main() {
     }
   }
 
+  /// Waits up to [sec] seconds for a widget to show (photos decode slowly in a debug build).
+  Future<void> until(WidgetTester t, Finder f, [int sec = 40]) async {
+    final end = DateTime.now().add(Duration(seconds: sec));
+    while (f.evaluate().isEmpty && DateTime.now().isBefore(end)) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+  }
+
   Future<void> tap(WidgetTester t, String key, [int ms = 1200]) async {
     final f = find.byKey(Key(key));
     await t.ensureVisible(f);
@@ -35,11 +43,13 @@ void main() {
 
   testWidgets('every screen on the phone', (t) async {
     app.main();
-    await wait(t, 4000);
+    await wait(t, 8000);
     expect(find.text('Choose photos'), findsOneWidget);
     await snap('1-home');
 
-    await tap(t, 'sample-headphones', 3000);
+    await tap(t, 'sample-headphones', 1000);
+    await until(t, find.byKey(const Key('stage')));
+    await wait(t, 1500);
     expect(find.byKey(const Key('stage')), findsOneWidget);
     await snap('2-editor');
     await tap(t, 'bg-white');
