@@ -64,8 +64,8 @@ void main() {
     await tap(t, 'ratio-square');
     await snap('3-square');
     await tap(t, 'tab-3');
-    await tap(t, 'preset-Instagram', 2000);
-    await snap('4-instagram');
+    await tap(t, 'preset-eBay', 2000);
+    await snap('4-ebay');
     await tap(t, 'tab-2');
     await tap(t, 'erase');
     final stage = t.getCenter(find.byKey(const Key('stage')));
