@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
@@ -6,6 +7,12 @@ import 'credits.dart';
 import 'photo.dart';
 import 'purchases.dart';
 import 'scene.dart';
+
+/// An asset's bytes. (ByteData from the asset bundle can be a window into a bigger buffer.)
+Future<Uint8List> assetBytes(String path) async {
+  final b = await rootBundle.load(path);
+  return b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes);
+}
 
 /// Ready-made samples: free, nothing is sent, so people can see the result first.
 const samples = ['headphones', 'watch', 'handbag', 'mug'];
@@ -42,8 +49,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> openSample(String name) async {
-    final photo = (await rootBundle.load('assets/demo/$name.jpg')).buffer.asUint8List();
-    final cut = (await rootBundle.load('assets/demo/$name-cut.png')).buffer.asUint8List();
+    final photo = await assetBytes('assets/demo/$name.jpg');
+    final cut = await assetBytes('assets/demo/$name-cut.png');
     final it = Item(name, photo)..sample = true;
     items
       ..clear()
@@ -81,8 +88,8 @@ class AppState extends ChangeNotifier {
         it.original = await decodeImage(it.bytes, maxSide: 3000);
         if (credits.demo) {
           final name = samples[i % samples.length];
-          it.original = await decodeImage((await rootBundle.load('assets/demo/$name.jpg')).buffer.asUint8List());
-          await _setMask(it, (await rootBundle.load('assets/demo/$name-cut.png')).buffer.asUint8List());
+          it.original = await decodeImage(await assetBytes('assets/demo/$name.jpg'));
+          await _setMask(it, await assetBytes('assets/demo/$name-cut.png'));
         } else {
           final data = await uploadData(it.bytes);
           await _setMask(it, await credits.cutout(data));

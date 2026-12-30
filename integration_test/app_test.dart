@@ -50,6 +50,12 @@ void main() {
     await tap(t, 'sample-headphones', 1000);
     await until(t, find.byKey(const Key('stage')));
     await wait(t, 1500);
+    if (find.byKey(const Key('stage')).evaluate().isEmpty) {
+      await snap('2-editor-problem');
+      for (final e in find.byType(Text).evaluate()) {
+        debugPrint('ON SCREEN: ${(e.widget as Text).data}');
+      }
+    }
     expect(find.byKey(const Key('stage')), findsOneWidget);
     await snap('2-editor');
     await tap(t, 'bg-white');
