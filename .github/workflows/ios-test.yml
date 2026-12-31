@@ -27,7 +27,8 @@ jobs:
       - name: Start an iPhone simulator
         run: |
           xcrun simctl list devices available > devices.txt
-          UDID=$(grep -E "iPhone 1[6-7] Pro \(" devices.txt | tail -1 | grep -oE "[0-9A-F-]{36}")
+          UDID=$(grep -E "iPhone 1[6-7] Pro Max \(" devices.txt | tail -1 | grep -oE "[0-9A-F-]{36}")
+          [ -z "$UDID" ] && UDID=$(grep -E "iPhone 1[6-7] Pro \(" devices.txt | tail -1 | grep -oE "[0-9A-F-]{36}")
           [ -z "$UDID" ] && UDID=$(grep -E "iPhone 1[5-7]" devices.txt | tail -1 | grep -oE "[0-9A-F-]{36}")
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
